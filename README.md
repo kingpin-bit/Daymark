@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="daymark_logo.jpg" alt="Daymark sunrise logo" width="120">
+  <img src="daymark_logo_high_resolution.jpg" alt="Daymark sunrise logo" width="120">
   <h1>Daymark</h1>
   <p><strong>Make every day count.</strong></p>
   <p>A calm, responsive to-do list for planning tasks and keeping your day in view.</p>
