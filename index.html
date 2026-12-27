@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f8fa">
+<title>Daymark — Make every day count</title>
+
+
+
+
+
+
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><img class="brand-mark" src="daymark_logo_high_resolution.jpg" alt="Daymark sunrise logo"><div><div class="brand-name">Daymark</div><div class="brand-sub">Make every day count.</div></div></div>
+  <div><div class="nav-label">Workspace</div><nav class="nav">
+    <button class="active" data-view="dashboard"><span class="ico">⌂</span>Dashboard</button>
+    <button data-view="inbox"><span class="ico">▤</span>Inbox</button>
+    <button data-view="calendar"><span class="ico">▦</span>Calendar</button>
+    <button data-view="completed"><span class="ico">✓</span>Completed</button>
+    <button data-view="settings"><span class="ico">⚙</span>Settings</button>
+  </nav></div>
+  <div class="sidebar-bottom"><div class="tip"><strong>A little reminder</strong>Capture it now. Organize it when you're ready.</div></div>
+</aside>
+<main>
+  <div class="topline"><div><div class="eyebrow" id="topDate"></div><div class="today">Your personal space</div><div class="setting-note">Tasks are saved on this device.</div></div><div class="avatar" aria-label="Profile picture placeholder">D</div></div>
+
+  <section class="view active" id="dashboard">
+    <h1 id="greeting">Good morning.</h1><p class="subtitle">A clear mind starts with a clear plan.</p>
+    <form class="quick" id="quickForm"><input id="taskInput" placeholder="What do you need to do?" autocomplete="off" required><button class="primary">Add task</button></form>
+    <div class="quick-options">
+      <input type="date" id="taskDate" aria-label="Task date">
+      <input type="time" id="taskTime" aria-label="Task time">
+      <select id="taskPriority" aria-label="Priority"><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option></select>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="pendingCount">0</div><div class="label">Pending tasks</div></div>
+      <div class="stat"><div class="num" id="todayCount">0</div><div class="label">Due today</div></div>
+      <div class="stat"><div class="num" id="completedCount">0</div><div class="label">Completed</div></div>
+    </div>
+    <div class="content-grid">
+      <section class="panel"><div class="panel-head"><h2>Tasks</h2><div class="task-tools"><input class="task-search" id="taskSearch" type="search" placeholder="Search tasks" aria-label="Search tasks"><select class="task-sort" id="taskSort" aria-label="Sort tasks"><option value="date">Date</option><option value="priority">Priority</option><option value="title">Title</option></select><div class="tabs"><button class="active" data-filter="all">All</button><button data-filter="today">Today</button><button data-filter="upcoming">Upcoming</button></div></div></div><div class="task-list" id="dashboardTasks"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Calendar</h2><span class="muted" id="miniMonth"></span></div><div class="calendar-mini"><button id="prevMonth">‹</button><span class="month" id="miniTitle"></span><button id="nextMonth">›</button></div><div class="weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="days" id="miniDays"></div><div class="agenda"><div class="panel-head"><h2 id="agendaTitle">Selected day</h2><span class="muted" id="agendaCount"></span></div><div id="agendaList"></div></div></section>
+    </div>
+  </section>
+
+  <section class="view" id="inbox"><h1>Inbox</h1><p class="subtitle">Everything you've captured, ready to organize.</p><form class="quick" id="inboxForm"><input id="inboxInput" placeholder="Add something to your list..." required><button class="primary">Add task</button></form><section class="panel"><div class="panel-head"><h2>Unscheduled tasks</h2><span class="muted" id="inboxCount"></span></div><div class="task-list" id="inboxTasks"></div></section></section>
+
+  <section class="view" id="calendar"><div class="panel-head"><div><h1>Calendar</h1><p class="subtitle" style="margin:5px 0 0">Your tasks, arranged by date.</p></div><div class="toolbar"><button id="calPrev">‹</button><button id="calToday">Today</button><button id="calNext">›</button></div></div><section class="panel"><div class="panel-head"><h2 id="calendarTitle"></h2><span class="muted">Month view</span></div><div class="weekdays" style="margin-bottom:10px"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-large" id="largeCalendar"></div></section></section>
+
+  <section class="view" id="completed"><h1>Completed</h1><p class="subtitle">A record of what you've accomplished.</p><section class="panel"><div class="task-list" id="completedTasks"></div></section></section>
+
+  <section class="view" id="settings"><h1>Settings</h1><p class="subtitle">Make Daymark work around your day.</p><section class="panel settings-form">
+    <div class="field"><label for="summaryTime">Daily summary time</label><input type="time" id="summaryTime" value="08:00"></div>
+    <div class="field"><label for="repeatInterval">Repeat overdue reminders</label><select id="repeatInterval"><option value="1440">Once a day</option><option value="720">Every 12 hours</option><option value="360">Every 6 hours</option></select></div>
+    <div class="field"><label>Browser notifications</label><button class="secondary" id="enableNotifications">Enable notifications</button><span class="setting-note" id="notificationStatus">Notifications require browser permission. Keep this page open for this standalone demo's reminders.</span></div>
+    <button class="primary" id="saveSettings">Save settings</button>
+    <div class="field"><label>Task backup</label><div class="toolbar"><button type="button" id="exportBackup">Download backup</button><button type="button" id="importBackupButton">Restore backup</button><input type="file" id="importBackupFile" accept="application/json,.json" hidden></div><span class="setting-note">Backups include your tasks and settings. Restoring replaces the data saved in this browser.</span></div>
+    <p class="setting-note">Your tasks and settings are stored in this browser on this device. This standalone HTML demo does not yet synchronize data between devices or deliver background notifications when the page is closed. Those require a hosted backend and push-notification service.</p>
+  </section></section>
+</main>
+</div>
+<div class="toast" id="toast"><span id="toastMessage"></span><button type="button" id="undoDelete" hidden>Undo</button></div>
+<dialog class="task-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+  <form id="editTaskForm">
+    <h2 id="taskDialogTitle">Edit task</h2>
+    <div class="dialog-fields">
+      <div class="field"><label for="editTaskTitle">Task</label><input id="editTaskTitle" required maxlength="200"></div>
+      <div class="field"><label for="editTaskDate">Date</label><input id="editTaskDate" type="date"></div>
+      <div class="field"><label for="editTaskTime">Time</label><input id="editTaskTime" type="time"></div>
+      <div class="field"><label for="editTaskPriority">Priority</label><select id="editTaskPriority"><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option></select></div>
+    </div>
+    <div class="dialog-actions"><button class="secondary" type="button" id="cancelEdit">Cancel</button><button class="primary" type="submit">Save changes</button></div>
+  </form>
+</dialog>
+<script src="app.js" defer></script>
+</body>
+</html>
+
+
