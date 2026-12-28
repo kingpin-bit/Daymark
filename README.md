@@ -5,20 +5,25 @@
   <p>A calm, responsive to-do list for planning tasks and keeping your day in view.</p>
 </div>
 
-## What you can do
+## Features at a glance
 
-- Create an account and sign in with an email address and password
-- Sign in quickly with your Google account using Firebase Authentication
-- Keep your session active between visits until you manually sign out
-- View your account name, email address, and Google profile photo
-- Capture tasks with a date, time, and priority
-- Edit, complete, delete, and undo a recent deletion
-- Search and sort tasks by date, priority, or title
-- Filter tasks by all, today, and upcoming
-- Review scheduled work in mini and monthly calendars
-- Set daily summary and overdue reminder preferences
-- Enable browser notifications while Daymark is open
-- Export and restore tasks and settings with JSON backups
+### Your account, your way
+- **Google sign-in:** Get started with your existing Google account.
+- **Email sign-in:** Register or log in with an email address and password.
+- **Stay signed in:** Your session is remembered until you choose to sign out.
+- **Personal profile:** See your account name, email address, and Google profile photo.
+
+### Plan your day
+- **Capture tasks:** Add a task with a date, time, and priority.
+- **Stay organised:** Edit tasks, mark them complete, or delete them.
+- **Find things quickly:** Search, sort, and filter tasks by date or status.
+- **See what's ahead:** Use the calendar views to review your schedule.
+
+### Keep track of your progress
+- **Daily overview:** See pending, due-today, and completed task counts.
+- **Helpful reminders:** Set daily summaries and overdue task reminders.
+- **Browser notifications:** Enable notifications while Daymark is open.
+- **Back up your data:** Export tasks and settings, then restore them from a JSON backup.
 
 ## Sign-in options
 
