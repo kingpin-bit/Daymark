@@ -15,9 +15,50 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <img src="daymark_logo_high_resolution.png"
+             alt="Daymark Logo"
+             class="auth-logo">
+
+        <h1>Welcome to Daymark</h1>
+        <p>Your day, your plans, your progress.</p>
+
+        <form id="loginForm">
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email address"
+                required
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit">Sign in</button>
+        </form>
+
+        <button type="button" id="googleLogin">
+            Continue with Google
+        </button>
+
+        <p id="authMessage"></p>
+
+        <p>
+            Don't have an account?
+            <button type="button" id="showRegister">
+                Create account
+            </button>
+        </p>
+    </div>
+</div>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><img class="brand-mark" src="daymark_logo_high_resolution.jpg" alt="Daymark sunrise logo"><div><div class="brand-name">Daymark</div><div class="brand-sub">Make every day count.</div></div></div>
+  <div class="brand"><img class="brand-mark" src="daymark_logo_high_resolution.png" alt="Daymark sunrise logo"><div><div class="brand-name">Daymark</div><div class="brand-sub">Make every day count.</div></div></div>
   <div><div class="nav-label">Workspace</div><nav class="nav">
     <button class="active" data-view="dashboard"><span class="ico">⌂</span>Dashboard</button>
     <button data-view="inbox"><span class="ico">▤</span>Inbox</button>
@@ -28,7 +69,34 @@
   <div class="sidebar-bottom"><div class="tip"><strong>A little reminder</strong>Capture it now. Organize it when you're ready.</div></div>
 </aside>
 <main>
-  <div class="topline"><div><div class="eyebrow" id="topDate"></div><div class="today">Your personal space</div><div class="setting-note">Tasks are saved on this device.</div></div><div class="avatar" aria-label="Profile picture placeholder">D</div></div>
+  <div class="topline"><div><div class="eyebrow" id="topDate"></div><div class="today">Your personal space</div><div class="setting-note">Tasks are saved on this device.</div></div><div class="account-area">
+
+    <div class="account-menu-wrapper">
+    <button
+        type="button"
+        class="avatar-button"
+        id="accountMenuButton"
+        aria-label="Account menu"
+        aria-expanded="false"
+    >
+        <div class="avatar" id="userAvatar">
+            <img id="userPhoto" alt="Profile picture" hidden>
+            <span id="userInitial">U</span>
+        </div>
+    </button>
+
+    <div class="account-menu" id="accountMenu" hidden>
+        <div class="menu-user">
+            <strong id="menuUserName">User</strong>
+            <small id="menuUserEmail"></small>
+        </div>
+
+        <button type="button" id="logoutButton">
+            Sign out
+        </button>
+    </div>
+</div>
+</div></div>
 
   <section class="view active" id="dashboard">
     <h1 id="greeting">Good morning.</h1><p class="subtitle">A clear mind starts with a clear plan.</p>
@@ -78,7 +146,7 @@
     <div class="dialog-actions"><button class="secondary" type="button" id="cancelEdit">Cancel</button><button class="primary" type="submit">Save changes</button></div>
   </form>
 </dialog>
-<script src="app.js" defer></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
 
