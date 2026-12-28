@@ -1,3 +1,12 @@
+import { auth, db } from "./firebase.js";
+
+import {
+    registerUser,
+    loginUser,
+    googleLogin,
+    logoutUser,
+    monitorAuth
+} from "./auth.js";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -6,7 +15,7 @@ const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-$
 const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 let tasks=JSON.parse(localStorage.getItem('daymark_tasks')||'[]');
 let settings=JSON.parse(localStorage.getItem('daymark_settings')||'{"summaryTime":"08:00","repeatInterval":1440}');
-let monthCursor=new Date();monthCursor.setDate(1);let selectedDate=todayKey();let filter='all';let sortMode='date';let searchQuery='';let lastSummary='';let editingTaskId=null;let deletedTask=null;let toastTimer;
+let monthCursor=new Date();monthCursor.setDate(1);let selectedDate=todayKey();let filter='all';let sortMode='date';let searchQuery='';let lastSummary='';let editingTaskId=null;let accountName = "";let deletedTask=null;let toastTimer;
 const save=()=>localStorage.setItem('daymark_tasks',JSON.stringify(tasks));
 const saveSettings=()=>localStorage.setItem('daymark_settings',JSON.stringify(settings));
 function toast(msg,undo=false){const el=$('toast');$('toastMessage').textContent=msg;$('undoDelete').hidden=!undo;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove('show');$('undoDelete').hidden=true;deletedTask=null},undo?6000:2200)}
@@ -47,6 +56,174 @@ $('enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast(
 function notify(title,body){if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body})}
 function checkReminders(){if(document.visibilityState!=='visible')return;const now=new Date(),today=todayKey(),clock=now.toTimeString().slice(0,5),stamp=Date.now();if(settings.summaryTime===clock&&lastSummary!==today){const n=tasks.filter(t=>!t.done).length;notify('Your Daymark daily summary',`You have ${n} pending task${n===1?'':'s'} to plan today.`);lastSummary=today}
  const interval=settings.repeatInterval*60000;tasks.forEach(t=>{if(t.done||!t.date||!t.time)return;const due=new Date(t.date+'T'+t.time);if(stamp>=due.getTime()&&(!t.lastReminder||stamp-t.lastReminder>=interval)){notify('Daymark reminder',t.title);t.lastReminder=stamp;save()}})}
-const now=new Date();$('topDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const h=now.getHours();$('greeting').textContent=h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.';render();setInterval(checkReminders,30000);
+const now=new Date();$('topDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const h=now.getHours();const greetingText = h < 12
+    ? "Good morning"
+    : h < 18
+    ? "Good afternoon"
+    : "Good evening";
+
+$('greeting').textContent = accountName
+    ? `${greetingText}, ${accountName}.`
+    : `${greetingText}.`;
+
+
+// Firebase authentication state
+monitorAuth((user) => {
+
+    const authScreen = $("authScreen");
+    const appScreen = document.querySelector(".app");
+
+    if (user) {
+        accountName = user.displayName || user.email.split("@")[0];
+
+        // Show dashboard
+        authScreen.classList.add("hidden");
+        appScreen.classList.add("visible");
+        
+        // Personalised greeting
+const hour = new Date().getHours();
+
+const greeting =
+    hour < 12 ? "Good morning" :
+    hour < 18 ? "Good afternoon" :
+    "Good evening";
+
+const name = user.displayName || "there";
+
+$("greeting").textContent = `${greeting}, ${name}.`;
+
+       // Google account information
+accountName = user.displayName || user.email?.split("@")[0] || "Daymark User";
+
+$("menuUserName").textContent = accountName;
+$("menuUserEmail").textContent = user.email || "";
+
+// Google profile picture
+const userPhoto = $("userPhoto");
+const userInitial = $("userInitial");
+
+if (user.photoURL) {
+    userPhoto.src = user.photoURL;
+    userPhoto.hidden = false;
+    userInitial.hidden = true;
+
+    userPhoto.onerror = () => {
+        userPhoto.hidden = true;
+        userInitial.hidden = false;
+        userInitial.textContent = accountName.charAt(0).toUpperCase();
+    };
+} else {
+    userPhoto.hidden = true;
+    userInitial.hidden = false;
+    userInitial.textContent = accountName.charAt(0).toUpperCase();
+}
+
+    } else {
+
+        // Show login screen
+        authScreen.classList.remove("hidden");
+        appScreen.classList.remove("visible");
+
+        // Close account menu
+        $("accountMenu").hidden = true;
+        $("accountMenuButton").setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
+
+});
+
+// Email login
+$("loginForm").addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const email = $("loginEmail").value;
+    const password = $("loginPassword").value;
+    const message = $("authMessage");
+
+    try {
+        message.textContent = "Signing in...";
+
+        await loginUser(email, password);
+
+        message.textContent = "";
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+
+});
+
+// Google login
+$("googleLogin").addEventListener("click", async () => {
+
+    try {
+        await googleLogin();
+
+    } catch (error) {
+        $("authMessage").textContent = error.message;
+    }
+
+});
+
+// Account dropdown
+const accountButton = $("accountMenuButton");
+const accountMenu = $("accountMenu");
+
+// Toggle menu
+accountButton.addEventListener("click", (event) => {
+
+    event.stopPropagation();
+
+    const isOpening = accountMenu.hidden;
+
+    accountMenu.hidden = !isOpening;
+
+    accountButton.setAttribute(
+        "aria-expanded",
+        String(isOpening)
+    );
+
+});
+
+// Close menu when clicking outside
+document.addEventListener("click", (event) => {
+
+    if (
+        !accountButton.contains(event.target) &&
+        !accountMenu.contains(event.target)
+    ) {
+
+        accountMenu.hidden = true;
+
+        accountButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+});
+
+// Logout
+$("logoutButton").addEventListener("click", async () => {
+
+    try {
+
+        await logoutUser();
+
+        accountMenu.hidden = true;
+
+    } catch (error) {
+
+        alert("Logout failed: " + error.message);
+
+    }
+
+});
+
 })();
+
 
