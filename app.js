@@ -1,6 +1,17 @@
 import { auth, db } from "./firebase.js";
 
 import {
+    collection,
+    doc,
+    setDoc,
+    deleteDoc,
+    onSnapshot,
+    getDocs,
+    getDoc,
+    writeBatch
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+import {
     registerUser,
     loginUser,
     googleLogin,
@@ -14,9 +25,33 @@ const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 let tasks=JSON.parse(localStorage.getItem('daymark_tasks')||'[]');
+let currentUser = null;
+let unsubscribeTasks = null;
+let isCloudReady = false;
+let isApplyingCloudData = false;
 let settings=JSON.parse(localStorage.getItem('daymark_settings')||'{"summaryTime":"08:00","repeatInterval":1440}');
 let monthCursor=new Date();monthCursor.setDate(1);let selectedDate=todayKey();let filter='all';let sortMode='date';let searchQuery='';let lastSummary='';let editingTaskId=null;let accountName = "";let deletedTask=null;let toastTimer;
-const save=()=>localStorage.setItem('daymark_tasks',JSON.stringify(tasks));
+const save = () => {
+    localStorage.setItem('daymark_tasks', JSON.stringify(tasks));
+
+    if (!currentUser || !isCloudReady || isApplyingCloudData) return;
+
+    const tasksDoc = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "data",
+        "tasks"
+    );
+
+    setDoc(tasksDoc, {
+        items: tasks,
+        updatedAt: Date.now()
+    }).catch(error => {
+        console.error("Daymark cloud save failed:", error);
+        toast("Cloud sync failed. Check your connection.");
+    });
+};
 const saveSettings=()=>localStorage.setItem('daymark_settings',JSON.stringify(settings));
 function toast(msg,undo=false){const el=$('toast');$('toastMessage').textContent=msg;$('undoDelete').hidden=!undo;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove('show');$('undoDelete').hidden=true;deletedTask=null},undo?6000:2200)}
 function addTask(title,date='',time='',priority='low'){if(!title.trim())return;tasks.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),title:title.trim(),date,time,priority,done:false,created:Date.now(),lastReminder:0});save();render();toast('Task added to Daymark')}
@@ -67,6 +102,54 @@ $('greeting').textContent = accountName
     : `${greetingText}.`;
 
 
+async function startCloudSync(user) {
+    currentUser = user;
+    isCloudReady = false;
+
+    if (unsubscribeTasks) {
+        unsubscribeTasks();
+        unsubscribeTasks = null;
+    }
+
+    const tasksDoc = doc(
+        db,
+        "users",
+        user.uid,
+        "data",
+        "tasks"
+    );
+
+    const snapshot = await getDoc(tasksDoc);
+
+if (!snapshot.exists()) {
+        // Existing cloud data will be loaded by the listener.
+    } else {
+        // First login: migrate existing local tasks.
+        await setDoc(tasksDoc, {
+            items: tasks,
+            updatedAt: Date.now()
+        });
+    }
+
+    unsubscribeTasks = onSnapshot(tasksDoc, (docSnapshot) => {
+        isApplyingCloudData = true;
+
+        tasks = docSnapshot.exists()
+            ? docSnapshot.data().items || []
+            : [];
+
+        localStorage.setItem("daymark_tasks", JSON.stringify(tasks));
+
+        render();
+
+        isApplyingCloudData = false;
+        isCloudReady = true;
+
+    }, (error) => {
+        console.error("Daymark sync error:", error);
+        toast("Cloud sync connection failed.");
+    });
+}
 // Firebase authentication state
 monitorAuth((user) => {
 
@@ -74,6 +157,12 @@ monitorAuth((user) => {
     const appScreen = document.querySelector(".app");
 
     if (user) {
+
+        startCloudSync(user).catch(error => {
+    console.error("Failed to start Daymark cloud sync:", error);
+    toast("Could not connect to cloud storage.");
+});
+
         accountName = user.displayName || user.email.split("@")[0];
 
         // Show dashboard
@@ -119,6 +208,15 @@ if (user.photoURL) {
 }
 
     } else {
+
+        if (unsubscribeTasks) {
+    unsubscribeTasks();
+    unsubscribeTasks = null;
+}
+
+    currentUser = null;
+    isCloudReady = false;
+    isApplyingCloudData = false;
 
         // Show login screen
         authScreen.classList.remove("hidden");
