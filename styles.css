@@ -124,3 +124,314 @@ button:focus-visible,input:focus-visible,select:focus-visible {
   .nav button:hover { transform: translateY(-2px); }
 }
 
+/* =================================
+   DAYMARK AUTHENTICATION SCREEN
+================================= */
+
+.auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f7f6fa;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(40, 25, 80, 0.08);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.auth-logo {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+
+.auth-card h1 {
+    font-size: 27px;
+    color: #292638;
+    margin-bottom: 8px;
+}
+
+.auth-card p {
+    color: #85818e;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.auth-card input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 14px;
+    border: 1px solid #e5e1eb;
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.auth-card button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.auth-card form button {
+    background: #8066bd;
+    color: white;
+}
+
+#googleLogin {
+    background: #f0edf7;
+    color: #51436f;
+}
+
+#showRegister {
+    width: auto;
+    background: transparent;
+    color: #8066bd;
+    padding: 0;
+    margin: 0;
+}
+
+#authMessage {
+    color: #d34b4b;
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 20px;
+    }
+}
+/* Authentication visibility control */
+
+.auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100%;
+    min-height: 100vh;
+    overflow-y: auto;
+}
+
+.app {
+    display: none;
+}
+
+.auth-screen.hidden {
+    display: none;
+}
+
+.app.visible {
+    display: flex;
+}
+.account-menu-wrapper {
+    position: relative;
+}
+
+.avatar-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.avatar {
+    overflow: hidden;
+    position: relative;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 220px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    z-index: 1000;
+}
+.account-menu-wrapper {
+    position: relative;
+}
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 240px;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.12);
+    z-index: 9999;
+}
+
+.account-menu[hidden] {
+    display: none !important;
+}
+
+/* =================================
+   DAYMARK ACCOUNT PROFILE STYLING
+================================= */
+
+.topline {
+    gap: 20px;
+}
+
+.account-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto;
+    position: relative;
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+}
+
+#userName {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+#userEmail {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.account-menu-wrapper {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.avatar-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+    border: 1px solid #e8e0f1;
+    border-radius: 50%;
+    background: #fffdfb;
+    box-shadow: 0 2px 8px rgba(80,63,91,.07);
+}
+
+.avatar-button:hover {
+    border-color: #b8a8d4;
+    box-shadow: 0 0 0 4px rgba(136,118,183,.12);
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eee8f5;
+    color: #74618f;
+}
+
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 250px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    box-shadow: 0 14px 38px rgba(80,63,91,.15);
+    z-index: 9999;
+}
+
+.account-menu[hidden] {
+    display: none !important;
+}
+
+.menu-user {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.menu-user strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.menu-user small {
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+#logoutButton {
+    width: 100%;
+    margin-top: 13px;
+    padding: 10px;
+    border: 1px solid #eee7f5;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: #74609d;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#logoutButton:hover {
+    background: #eae3f4;
+}
+
+@media (max-width: 600px) {
+    .account-details {
+        display: none;
+    }
+
+    .account-menu {
+        width: 240px;
+    }
+}
